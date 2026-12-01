@@ -37,6 +37,28 @@ class test_barrier:
         assert x.ready
         callback.assert_called_with()
 
+    def test_fires_when_promises_already_fulfilled(self):
+        for p in self.ps:
+            p()
+        callback = Mock()
+        x = barrier(self.ps, callback=promise(callback))
+        assert x.ready
+        callback.assert_called_once_with()
+
+    def test_finalize_marks_ready_and_fires_once(self):
+        callback = Mock()
+        x = barrier()
+        x.then(promise(callback))
+        p = promise()
+        x.add(p)
+        p()
+        assert not x.ready
+        x.finalize()
+        assert x.ready
+        x.finalize()
+        x()
+        callback.assert_called_once_with()
+
     def test_cancel(self):
         x = barrier(self.ps)
         x.cancel()
