@@ -60,7 +60,12 @@ class barrier:
         self.finalized = False
 
         [self.add_noincr(p) for p in promises or []]
-        self.finalized = bool(promises or self.size)
+        if self.size:
+            # Promises that were already fulfilled called us above.
+            self.finalize()
+        elif promises:
+            # len() returned NotImplemented, so the size isn't known yet.
+            self.finalized = True
         if callback:
             self.then(callback)
 
@@ -72,7 +77,9 @@ class barrier:
                 self.p(*self.args, **self.kwargs)
 
     def finalize(self):
-        if not self.finalized and self._value >= self.size:
+        if not self.finalized and not self.ready and not self.cancelled \
+                and self._value >= self.size:
+            self.ready = True
             self.p(*self.args, **self.kwargs)
         self.finalized = True
 
