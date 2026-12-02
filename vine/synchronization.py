@@ -60,9 +60,12 @@ class barrier:
         self.finalized = False
 
         [self.add_noincr(p) for p in promises or []]
-        if promises or self.size:
+        if self.size:
             # Promises that were already fulfilled called us above.
             self.finalize()
+        elif promises:
+            # len() returned NotImplemented, so the size isn't known yet.
+            self.finalized = True
         if callback:
             self.then(callback)
 
