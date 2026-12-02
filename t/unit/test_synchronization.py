@@ -59,6 +59,25 @@ class test_barrier:
         x()
         callback.assert_called_once_with()
 
+    def test_unknown_size_does_not_fire_on_construction(self):
+        class Lazy:
+            def __init__(self, items):
+                self.items = items
+
+            def __len__(self):
+                return NotImplemented
+
+            def __bool__(self):
+                return True
+
+            def __iter__(self):
+                return iter(self.items)
+
+        x = barrier(Lazy(self.ps))
+        assert not x.ready
+        self.ps[0]()
+        assert x.ready
+
     def test_cancel(self):
         x = barrier(self.ps)
         x.cancel()
