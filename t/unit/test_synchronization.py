@@ -37,6 +37,47 @@ class test_barrier:
         assert x.ready
         callback.assert_called_with()
 
+    def test_fires_when_promises_already_fulfilled(self):
+        for p in self.ps:
+            p()
+        callback = Mock()
+        x = barrier(self.ps, callback=promise(callback))
+        assert x.ready
+        callback.assert_called_once_with()
+
+    def test_finalize_marks_ready_and_fires_once(self):
+        callback = Mock()
+        x = barrier()
+        x.then(promise(callback))
+        p = promise()
+        x.add(p)
+        p()
+        assert not x.ready
+        x.finalize()
+        assert x.ready
+        x.finalize()
+        x()
+        callback.assert_called_once_with()
+
+    def test_unknown_size_does_not_fire_on_construction(self):
+        class Lazy:
+            def __init__(self, items):
+                self.items = items
+
+            def __len__(self):
+                return NotImplemented
+
+            def __bool__(self):
+                return True
+
+            def __iter__(self):
+                return iter(self.items)
+
+        x = barrier(Lazy(self.ps))
+        assert not x.ready
+        self.ps[0]()
+        assert x.ready
+
     def test_cancel(self):
         x = barrier(self.ps)
         x.cancel()
