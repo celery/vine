@@ -73,6 +73,13 @@ class test_promise:
         fun.assert_called_once_with()
         callback.assert_called_once_with()
 
+    def test_then_after_ignored_result(self):
+        callback = Mock()
+        a = promise(lambda x: x + 1, ignore_result=True)
+        a(41)
+        a.then(callback)
+        callback.assert_called_once_with()
+
     def test_call_ignore_result_callback_kwarg(self):
         fun = Mock(name='fun')
         callback = Mock(name='callback')

@@ -152,8 +152,7 @@ class promise:
             try:
                 if self.ignore_result:
                     fun(*final_args, **final_kwargs)
-                    ca = ()
-                    ck = {}
+                    self.value = (ca, ck) = (), {}
                 else:
                     retval = fun(*final_args, **final_kwargs)
                     self.value = (ca, ck) = (retval,), {}
