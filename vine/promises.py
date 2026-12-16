@@ -123,9 +123,10 @@ class promise:
             return ref(fun)
 
     def __repr__(self):
-        return ('<{0} --> {1!r}>' if self.fun else '<{0}>').format(
-            f'{type(self).__name__}@0x{id(self):x}', self.fun,
-        )
+        name = f'{type(self).__name__}@0x{id(self):x}'
+        if self.fun:
+            return f'<{name} --> {self.fun!r}>'
+        return f'<{name}>'
 
     def cancel(self):
         self.cancelled = True
@@ -145,7 +146,7 @@ class promise:
         if self.cancelled:
             return
         final_args = self.args + args if args else self.args
-        final_kwargs = dict(self.kwargs, **kwargs) if kwargs else self.kwargs
+        final_kwargs = self.kwargs | kwargs if kwargs else self.kwargs
         # self.fun may be a weakref
         fun = self._fun_is_alive(self.fun)
         if fun is not None:
