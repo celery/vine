@@ -12,15 +12,15 @@ class Thenable(Callable, metaclass=abc.ABCMeta):  # pragma: no cover
 
     @abc.abstractmethod
     def then(self, on_success, on_error=None):
-        raise NotImplementedError()
+        raise NotImplementedError
 
     @abc.abstractmethod
     def throw(self, exc=None, tb=None, propagate=True):
-        raise NotImplementedError()
+        raise NotImplementedError
 
     @abc.abstractmethod
     def cancel(self):
-        raise NotImplementedError()
+        raise NotImplementedError
 
     @classmethod
     def __subclasshook__(cls, C):
@@ -31,8 +31,8 @@ class Thenable(Callable, metaclass=abc.ABCMeta):  # pragma: no cover
 
     @classmethod
     def register(cls, other):
-        # overide to return other so `register` can be used as a decorator
-        type(cls).register(cls, other)
+        # override to return `other` so `register` can be used as a decorator
+        abc.ABCMeta.register(cls, other)
         return other
 
 
