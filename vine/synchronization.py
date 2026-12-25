@@ -95,8 +95,13 @@ class barrier:
 
     def add(self, p):
         if not self.cancelled:
-            self.add_noincr(p)
+            # A fulfilled promise can call the barrier inside then().
             self.size += 1
+            try:
+                self.add_noincr(p)
+            except BaseException:
+                self.size -= 1
+                raise
 
     def then(self, callback, errback=None):
         self.p.then(callback, errback)
