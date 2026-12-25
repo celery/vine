@@ -45,6 +45,35 @@ class test_barrier:
         assert x.ready
         callback.assert_called_once_with()
 
+    def test_add_fulfilled_promise_waits_for_pending_promises(self):
+        pending, fulfilled = promise(), promise()
+        fulfilled()
+        callback = Mock()
+        x = barrier([pending], callback=callback)
+
+        x.add(fulfilled)
+
+        assert x.size == 2
+        assert not x.ready
+        callback.assert_not_called()
+        pending()
+        assert x.ready
+        callback.assert_called_once_with()
+
+    def test_add_failure_keeps_the_original_size(self):
+        pending = promise()
+        broken = Mock()
+        broken.then.side_effect = RuntimeError('failed to attach callback')
+        callback = Mock()
+        x = barrier([pending], callback=callback)
+
+        with pytest.raises(RuntimeError, match='failed to attach callback'):
+            x.add(broken)
+
+        assert x.size == 1
+        pending()
+        callback.assert_called_once_with()
+
     def test_finalize_marks_ready_and_fires_once(self):
         callback = Mock()
         x = barrier()
