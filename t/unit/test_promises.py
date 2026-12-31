@@ -204,6 +204,25 @@ class test_promise:
         p.then(x)
         x.assert_called_with(42)
 
+    def test_then_during_callback_dispatch(self):
+        p = promise()
+        late = Mock()
+        p.then(lambda value: p.then(late))
+        p.then(Mock())
+
+        p(42)
+        late.assert_called_once_with(42)
+
+    def test_then_during_errback_dispatch(self):
+        p = promise()
+        late = Mock()
+        p.then(Mock(), on_error=lambda exc: p.then(Mock(), on_error=late))
+        p.then(Mock())
+
+        exc = KeyError()
+        p.throw(exc, propagate=False)
+        late.assert_called_once_with(exc)
+
     def test_with_partial_args(self):
         m = Mock(name='m')
         p = promise(m, (1, 2, 3), {'foobar': 2})

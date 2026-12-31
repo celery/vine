@@ -189,9 +189,11 @@ class promise:
             return callback
         if self.failed:
             callback.throw(self.reason)
-        elif self.ready:
+            return callback
+        if self.ready:
             args, kwargs = self.value
             callback(*args, **kwargs)
+            return callback
         if self._lvpending is None:
             svpending = self._svpending
             if svpending is not None:
